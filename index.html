@@ -1869,8 +1869,8 @@
 
       <ol class="rules help-game" data-help="tiaoqi" hidden>
         <li><strong>红方先行</strong>，双方各有 10 枚玻璃弹珠，先把全部棋子移入对面三角营地者获胜。</li>
-        <li>每回合可把一枚棋子走到相邻空位，或沿直线跳过一枚相邻棋子（己方或对方均可）落到其后的空位。</li>
-        <li>可以连续跳子，途中可点落点棋子或「结束回合」提前停下；一旦起跳，本回合不能再改走单步。</li>
+        <li>每回合可把一枚棋子走到相邻空位，或沿直线越过一枚棋子落到其后的空位；中间只能越过一枚棋子（己方或对方均可），两侧相隔的空格数相同。</li>
+        <li>支持<strong>对称隔空跳</strong>：跳板两侧各有相同数量的空位时，可直接跳到另一侧的对称空位。连跳可混用相邻跳与隔空跳；途中点落点棋子或「结束回合」可提前停下，起跳后本回合不能再改走单步。</li>
         <li>被跳过的棋子不会消失；点棋子选中，再点高亮位置走子。悔棋可撤回上一手或本次连跳。</li>
       </ol>
 
@@ -4604,9 +4604,31 @@
     const hole = HOLES[fromId];
     const targets = [];
     for (const [du, dy] of DIRS) {
-      const midId = holeId(hole.u + du, hole.y + dy);
-      if (midId < 0 || !owner[midId]) continue;
-      const landId = holeId(hole.u + du * 2, hole.y + dy * 2);
+      // 对称隔空跳（QQ 跳棋规则）：沿一条线找到第一枚棋子作为“跳板”，
+      // 跳板两侧的空位数必须相同；跳板之外的空位都为空的才能落到对称点。
+      // 空位数为 0 时就是传统的相邻跳。
+      let baseStep = 0;
+      for (let step = 1; step <= 17; step++) {
+        const id = holeId(hole.u + du * step, hole.y + dy * step);
+        if (id < 0) break;
+        if (owner[id]) {
+          baseStep = step;
+          break;
+        }
+      }
+      if (!baseStep) continue;
+
+      let clear = true;
+      for (let step = baseStep + 1; step < baseStep * 2; step++) {
+        const id = holeId(hole.u + du * step, hole.y + dy * step);
+        if (id < 0 || owner[id]) {
+          clear = false;
+          break;
+        }
+      }
+      if (!clear) continue;
+
+      const landId = holeId(hole.u + du * baseStep * 2, hole.y + dy * baseStep * 2);
       if (landId < 0 || owner[landId] || visited.has(landId)) continue;
       targets.push(landId);
     }
