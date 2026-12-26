@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f1ece2">
-  <meta name="description" content="一款无需联网的双人同屏五子棋。">
-  <title>弈 · 五子棋</title>
+  <meta name="description" content="五子棋、中国象棋、跳棋三合一的双人同屏棋室，纯静态、无需联网。">
+  <title>弈 · 棋室</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23b8432f'/%3E%3Ctext x='32' y='45' font-size='40' text-anchor='middle' fill='%23f8f1e4' font-family='serif'%3E弈%3C/text%3E%3C/svg%3E">
   <style>
     :root {
@@ -317,6 +317,10 @@
       max-width: min(100%, 620px, calc(90svh - 225px));
     }
 
+    .cq-board-zone {
+      max-width: min(100%, 620px, calc(89svh - 235px));
+    }
+
     .board-meta {
       display: flex;
       align-items: center;
@@ -439,6 +443,13 @@
     }
 
     .xq-frame canvas.has-action { cursor: pointer; }
+
+    .cq-frame canvas {
+      aspect-ratio: 100 / 113;
+      cursor: default;
+    }
+
+    .cq-frame canvas.has-action { cursor: pointer; }
 
     .board-frame canvas:focus-visible {
       box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--vermillion);
@@ -712,6 +723,75 @@
       box-shadow: none;
     }
 
+
+    .big-stone.cq-marble {
+      border-radius: 50%;
+    }
+
+    .cq-marble.is-red {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.92) 0 5%, rgba(255, 255, 255, 0) 18%),
+        radial-gradient(circle at 37% 31%, #ffb59d 0%, #d55b40 27%, #a53220 62%, #68190f 100%);
+      border: 1px solid rgba(91, 24, 14, 0.42);
+      box-shadow:
+        inset -4px -6px 10px rgba(50, 8, 4, 0.38),
+        inset 3px 4px 7px rgba(255, 255, 255, 0.22),
+        0 9px 14px -7px rgba(78, 23, 12, 0.68);
+    }
+
+    .cq-marble.is-black {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.66) 0 5%, rgba(255, 255, 255, 0) 18%),
+        radial-gradient(circle at 37% 31%, #8da9a2 0%, #3d5b55 28%, #182a27 62%, #050c0b 100%);
+      border: 1px solid rgba(4, 13, 11, 0.55);
+      box-shadow:
+        inset -4px -6px 10px rgba(0, 0, 0, 0.55),
+        inset 3px 4px 7px rgba(255, 255, 255, 0.13),
+        0 9px 14px -7px rgba(8, 22, 18, 0.72);
+    }
+
+    .big-stone.cq-marble::before {
+      content: "";
+      position: absolute;
+      left: 22%;
+      top: 15%;
+      width: 28%;
+      height: 19%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at 40% 35%, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0) 70%);
+      transform: rotate(-28deg);
+      filter: blur(0.4px);
+      pointer-events: none;
+    }
+
+    .cq-mini {
+      width: 21px;
+      height: 21px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      box-shadow: 0 3px 5px -3px rgba(50, 20, 10, 0.42);
+    }
+
+    .cq-mini.red {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.9) 0 6%, rgba(255, 255, 255, 0) 21%),
+        radial-gradient(circle at 37% 31%, #ffb59d 0%, #d55b40 30%, #9d2d1c 68%, #5f160d 100%);
+      border: 1px solid rgba(89, 23, 13, 0.45);
+    }
+
+    .cq-mini.black {
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.65) 0 6%, rgba(255, 255, 255, 0) 21%),
+        radial-gradient(circle at 37% 31%, #8da9a2 0%, #3d5b55 31%, #182a27 68%, #050c0b 100%);
+      border: 1px solid rgba(4, 13, 11, 0.55);
+    }
+
+    .cq-mini.move-marble {
+      width: 17px;
+      height: 17px;
+      box-shadow: none;
+    }
+
     .big-stone::after {
       content: "";
       position: absolute;
@@ -896,6 +976,17 @@
       background: var(--vermillion);
       box-shadow: 0 0 0 2.5px rgba(183, 67, 46, 0.12);
       animation: dotPulse 1.2s ease-in-out infinite;
+    }
+
+    .phase-tag.jumping {
+      color: #8d6b35;
+      border-color: rgba(199, 154, 75, 0.30);
+      background: rgba(199, 154, 75, 0.08);
+    }
+
+    .phase-tag.jumping::before {
+      background: var(--gold);
+      box-shadow: 0 0 0 2.5px rgba(199, 154, 75, 0.14);
     }
 
     .again-btn {
@@ -1228,6 +1319,14 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
     /* ── Responsive ───────────────────────────────── */
+    @media (max-width: 1120px) {
+      .topbar { gap: 14px; }
+      .actions { gap: 6px; }
+      .btn { padding: 0 13px; }
+      .game-tab { padding: 8px 11px; gap: 0; }
+      .game-tab span { display: none; }
+    }
+
     @media (max-width: 900px) {
       .app { padding-bottom: 26px; }
       .topbar {
@@ -1244,7 +1343,7 @@
         grid-area: tabs;
         justify-self: stretch;
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(3, 1fr);
         border-radius: 12px;
       }
       .game-tab {
@@ -1261,6 +1360,9 @@
         justify-self: center;
       }
       .xq-board-zone {
+        max-width: min(100%, 540px);
+      }
+      .cq-board-zone {
         max-width: min(100%, 540px);
       }
       .side {
@@ -1286,6 +1388,7 @@
       .brand h1 { font-size: 21px; letter-spacing: 0.09em; }
       .brand h1 .game-latin { display: none; }
       .brand p { margin-top: 3px; font-size: 8px; letter-spacing: 0.15em; }
+      .game-tab span { display: none; }
       .actions { gap: 6px; }
       .btn { height: 36px; padding: 0 12px; }
       .btn.icon-only { width: 36px; padding: 0; }
@@ -1337,6 +1440,7 @@
       .seal { width: 42px; height: 42px; font-size: 27px; }
       .board-zone { max-width: min(100%, calc(100svh - 220px)); }
       .xq-board-zone { max-width: min(100%, calc(90svh - 190px)); }
+      .cq-board-zone { max-width: min(100%, calc(89svh - 200px)); }
       .match-card { padding: 16px 18px 13px; }
       .turn-display { margin-top: 14px; }
       .big-stone { width: 42px; height: 42px; }
@@ -1374,6 +1478,8 @@
           data-game="gomoku" aria-selected="true" aria-controls="viewGomoku">五子棋 <span>GOMOKU</span></button>
         <button class="game-tab" id="tabXiangqi" type="button" role="tab"
           data-game="xiangqi" aria-selected="false" aria-controls="viewXiangqi">象棋 <span>XIANGQI</span></button>
+        <button class="game-tab" id="tabTiaoqi" type="button" role="tab"
+          data-game="tiaoqi" aria-selected="false" aria-controls="viewTiaoqi">跳棋 <span>CHECKERS</span></button>
       </nav>
 
       <div class="actions" aria-label="游戏操作">
@@ -1582,6 +1688,103 @@
       </aside>
     </section>
 
+    <section class="game game-view" id="viewTiaoqi" role="tabpanel" aria-labelledby="tabTiaoqi"
+      aria-label="双人跳棋" hidden>
+      <div class="board-zone cq-board-zone">
+        <div class="board-meta">
+          <div class="inline-status">
+            <span class="turn-dot red" id="cqTurnDot" aria-hidden="true"></span>
+            <span>第 <span id="cqRoundInline">1</span> 局</span>
+            <span aria-hidden="true" style="opacity:.4">/</span>
+            <strong id="cqInlineStatus">红方走棋</strong>
+          </div>
+          <div class="meta-right">
+            <span>手数</span>
+            <b id="cqMoveCountTop">00</b>
+          </div>
+        </div>
+
+        <div class="board-frame cq-frame">
+          <canvas id="cqBoard" width="720" height="814" tabindex="0"
+            aria-label="六角星跳棋棋盘，红方先行。"></canvas>
+        </div>
+
+        <div class="board-foot">
+          <span class="last-move" id="cqLastMove">静待第一手</span>
+          <div class="board-foot-right">
+            <span class="key-hint">按 <kbd>U</kbd> 悔棋</span>
+            <button class="music-btn" type="button" aria-pressed="false"
+              aria-label="播放背景音乐 · 月下（原创）" title="播放背景音乐 · 月下（原创）（M）">
+              <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 5.6a1 1 0 0 1 1.53-.85l8.6 5.63a1.5 1.5 0 0 1 0 2.53l-8.6 5.63A1 1 0 0 1 8.4 17.7V5.6Z"/></svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg>
+              <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="music-label">月下</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side" aria-label="跳棋对局信息">
+        <section class="panel match-card" id="cqMatchCard">
+          <div class="panel-head">
+            <span>本局对弈</span>
+            <span class="round" id="cqRoundLabel">第 1 局</span>
+          </div>
+
+          <div class="turn-display">
+            <div class="big-stone cq-marble is-red" id="cqTurnMarble" aria-hidden="true"></div>
+            <div class="turn-copy">
+              <p class="eyebrow" id="cqTurnKicker">现在轮到</p>
+              <h2 id="cqTurnName">红方</h2>
+            </div>
+            <span class="phase-tag" id="cqPhaseTag">进行中</span>
+          </div>
+
+          <p class="match-hint" id="cqMatchHint">红方先行 · 先占对营</p>
+
+          <div class="divider" role="presentation"></div>
+
+          <div class="players">
+            <div class="player-row active" id="cqPlayerRed">
+              <span class="cq-mini red" aria-hidden="true"></span>
+              <span class="player-name">
+                <strong>红方</strong>
+                <small id="cqRedState">先行 · 进营 0/10</small>
+              </span>
+              <span class="score"><b id="cqScoreRed">0</b>胜</span>
+            </div>
+            <div class="player-row" id="cqPlayerBlack">
+              <span class="cq-mini black" aria-hidden="true"></span>
+              <span class="player-name">
+                <strong>黑方</strong>
+                <small id="cqBlackState">后行 · 进营 0/10</small>
+              </span>
+              <span class="score"><b id="cqScoreBlack">0</b>胜</span>
+            </div>
+          </div>
+
+          <button class="again-btn" id="cqEndTurnBtn" type="button" hidden>
+            结束回合 <span aria-hidden="true">→</span>
+          </button>
+          <button class="again-btn" id="cqAgainBtn" type="button" hidden>
+            再来一局 <span aria-hidden="true">→</span>
+          </button>
+        </section>
+
+        <section class="panel log-card" aria-label="跳棋棋谱">
+          <div class="panel-head log-head">
+            <span>棋谱</span>
+            <span id="cqMoveCountSide">共 0 手</span>
+          </div>
+          <ol class="move-list" id="cqMoveList">
+            <li class="empty">走子后在此记谱</li>
+          </ol>
+        </section>
+
+        <p class="quote" aria-hidden="true">棋路万千，贵在通达。<span>步步为营。</span></p>
+      </aside>
+    </section>
+
     <footer class="footer">
       <span class="offline">本地对弈 · 无需联网</span>
       <span class="long" id="footerMode">十五路棋盘 · 黑先 · 五子连珠</span>
@@ -1613,6 +1816,13 @@
         <li>帅/将限九宫，仕/士走斜线，相/象走田字且不过河，马走日字并受蹩马腿限制。</li>
         <li>车走直线；炮走直线、隔一子吃子；兵/卒只进不退，过河后可横走。</li>
         <li>被将军必须应将，将帅不能照面；无合法着法即负。悔棋可撤销上一手。</li>
+      </ol>
+
+      <ol class="rules help-game" data-help="tiaoqi" hidden>
+        <li><strong>红方先行</strong>，双方各有 10 枚玻璃弹珠，先把全部棋子移入对面三角营地者获胜。</li>
+        <li>每回合可把一枚棋子走到相邻空位，或沿直线跳过一枚相邻棋子（己方或对方均可）落到其后的空位。</li>
+        <li>可以连续跳子，途中可在任意落点停下（点「结束回合」）；一旦起跳，本回合不能再改走单步。</li>
+        <li>被跳过的棋子不会消失；点棋子选中，再点高亮位置走子。悔棋可撤回上一手或本次连跳。</li>
       </ol>
 
       <div class="shortcut-panel">
@@ -1683,17 +1893,17 @@
         gameTitle: $("gameTitle"),
         gameLatin: $("gameLatin"),
         footerMode: $("footerMode"),
-        helpSubtitle: $("helpSubtitle"),
-        helpRulesGomoku: document.querySelector('.help-game[data-help="gomoku"]'),
-        helpRulesXiangqi: document.querySelector('.help-game[data-help="xiangqi"]')
+        helpSubtitle: $("helpSubtitle")
       };
 
       const musicButtons = Array.from(document.querySelectorAll(".music-btn"));
       const musicLabels = Array.from(document.querySelectorAll(".music-label"));
       const gameTabs = Array.from(document.querySelectorAll(".game-tab"));
-      const gameViews = { gomoku: $("viewGomoku"), xiangqi: $("viewXiangqi") };
+      const helpSections = Array.from(document.querySelectorAll(".help-game"));
+      const gameViews = { gomoku: $("viewGomoku"), xiangqi: $("viewXiangqi"), tiaoqi: $("viewTiaoqi") };
       const gameControllers = {};
-      let activeGame = location.hash === "#xiangqi" ? "xiangqi" : "gomoku";
+      const initialHashGame = location.hash.slice(1);
+      let activeGame = Object.hasOwn(gameViews, initialHashGame) ? initialHashGame : "gomoku";
 
       const state = {
         board: Array.from({ length: SIZE }, () => new Array(SIZE).fill(EMPTY)),
@@ -2558,6 +2768,12 @@
           latin: "XIANGQI",
           footer: "九路十行 · 红先 · 将帅争锋",
           helpSubtitle: "双人同屏 · 九路十行"
+        },
+        tiaoqi: {
+          title: "跳棋",
+          latin: "CHECKERS",
+          footer: "六角星盘 · 红先 · 先占对营",
+          helpSubtitle: "双人同屏 · 六角星盘"
         }
       };
 
@@ -2581,8 +2797,9 @@
         els.gameLatin.textContent = meta.latin;
         els.footerMode.textContent = meta.footer;
         els.helpSubtitle.textContent = meta.helpSubtitle;
-        els.helpRulesGomoku.hidden = name !== "gomoku";
-        els.helpRulesXiangqi.hidden = name !== "xiangqi";
+        for (const section of helpSections) {
+          section.hidden = section.dataset.help !== name;
+        }
         document.title = `弈 · ${meta.title}`;
 
         if (updateHash) {
@@ -2595,6 +2812,7 @@
         const controller = gameControllers[name];
         if (controller) {
           controller.syncHeader?.();
+          controller.onShow?.();
           requestAnimationFrame(() => controller.onShow?.());
         } else {
           els.undoBtn.disabled = true;
@@ -2605,6 +2823,7 @@
         gameControllers[name] = controller;
         if (activeGame === name) {
           controller.syncHeader?.();
+          controller.onShow?.();
           requestAnimationFrame(() => controller.onShow?.());
         }
       }
@@ -2622,8 +2841,8 @@
       }
 
       window.addEventListener("hashchange", () => {
-        const name = location.hash === "#xiangqi" ? "xiangqi" : "gomoku";
-        switchGame(name, { updateHash: false });
+        const name = location.hash.slice(1);
+        switchGame(Object.hasOwn(gameViews, name) ? name : "gomoku", { updateHash: false });
       });
 
       /* ── Background music ───────────────────────── */
@@ -4191,6 +4410,1189 @@
         state.reason = "";
         state.inCheck = isInCheck(board, current);
         state.anim = null;
+        state.lastMove = null;
+        updateUI();
+        draw(performance.now());
+      }
+    },
+    writable: false
+  });
+})();
+  </script>
+  <script>
+(() => {
+  "use strict";
+
+  const App = window.ChessRoom;
+  if (!App) return;
+
+  const $ = (id) => document.getElementById(id);
+  const RED = "r";
+  const BLACK = "b";
+  const SIDE_NAME = { [RED]: "红方", [BLACK]: "黑方" };
+  const SIDE_SHORT = { [RED]: "红", [BLACK]: "黑" };
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const SERIF = getComputedStyle(document.documentElement).getPropertyValue("--serif");
+
+  const ROW_COUNTS = [1, 2, 3, 4, 13, 12, 11, 10, 9, 10, 11, 12, 13, 4, 3, 2, 1];
+  const DIRS = [[2, 0], [-2, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+  const ROW_H = Math.sqrt(3) / 2;
+  const HOLES = [];
+  const BY_KEY = new Map();
+
+  for (let y = 0; y < ROW_COUNTS.length; y++) {
+    const count = ROW_COUNTS[y];
+    for (let i = 0; i < count; i++) {
+      const u = -(count - 1) + i * 2;
+      const id = HOLES.length;
+      HOLES.push({ id, u, y });
+      BY_KEY.set(`${u},${y}`, id);
+    }
+  }
+
+  const HOLE_COUNT = HOLES.length;
+  const TOP_IDS = [];
+  const BOTTOM_IDS = [];
+  for (const hole of HOLES) {
+    if (hole.y <= 3) TOP_IDS.push(hole.id);
+    else if (hole.y >= 13) BOTTOM_IDS.push(hole.id);
+  }
+  const TOP_SET = new Set(TOP_IDS);
+  const BOTTOM_SET = new Set(BOTTOM_IDS);
+
+  const els = {
+    canvas: $("cqBoard"),
+    turnDot: $("cqTurnDot"),
+    inlineStatus: $("cqInlineStatus"),
+    roundInline: $("cqRoundInline"),
+    moveCountTop: $("cqMoveCountTop"),
+    lastMove: $("cqLastMove"),
+    roundLabel: $("cqRoundLabel"),
+    matchCard: $("cqMatchCard"),
+    turnMarble: $("cqTurnMarble"),
+    turnKicker: $("cqTurnKicker"),
+    turnName: $("cqTurnName"),
+    phaseTag: $("cqPhaseTag"),
+    matchHint: $("cqMatchHint"),
+    playerRed: $("cqPlayerRed"),
+    playerBlack: $("cqPlayerBlack"),
+    redState: $("cqRedState"),
+    blackState: $("cqBlackState"),
+    scoreRed: $("cqScoreRed"),
+    scoreBlack: $("cqScoreBlack"),
+    endTurnBtn: $("cqEndTurnBtn"),
+    againBtn: $("cqAgainBtn"),
+    moveCountSide: $("cqMoveCountSide"),
+    moveList: $("cqMoveList"),
+    liveStatus: $("liveStatus"),
+    undoBtn: $("undoBtn")
+  };
+
+  let owner = makeInitialOwner();
+  const state = {
+    current: RED,
+    selected: null,
+    steps: [],
+    jumps: [],
+    visited: new Set(),
+    turnStart: null,
+    jumpPath: [],
+    stepPath: null,
+    busy: false,
+    anim: null,
+    gameOver: false,
+    winner: null,
+    history: [],
+    scores: { r: 0, b: 0 },
+    round: 1,
+    lastMove: null
+  };
+
+  const view = {
+    ready: false,
+    w: 0,
+    h: 0,
+    dpr: 1,
+    cell: 0,
+    rowH: 0,
+    originY: 0,
+    radius: 0,
+    staticLayer: null
+  };
+
+  let rafId = 0;
+  let animTimer = 0;
+
+  /* ── Geometry / rules ──────────────────────── */
+
+  function other(color) {
+    return color === RED ? BLACK : RED;
+  }
+
+  function makeInitialOwner() {
+    const next = new Array(HOLE_COUNT).fill(null);
+    for (const id of TOP_IDS) next[id] = BLACK;
+    for (const id of BOTTOM_IDS) next[id] = RED;
+    return next;
+  }
+
+  function holeId(u, y) {
+    const id = BY_KEY.get(`${u},${y}`);
+    return id === undefined ? -1 : id;
+  }
+
+  function stepTargets(fromId) {
+    const hole = HOLES[fromId];
+    const targets = [];
+    for (const [du, dy] of DIRS) {
+      const id = holeId(hole.u + du, hole.y + dy);
+      if (id >= 0 && !owner[id]) targets.push(id);
+    }
+    return targets;
+  }
+
+  function jumpTargets(fromId, visited = new Set([fromId])) {
+    const hole = HOLES[fromId];
+    const targets = [];
+    for (const [du, dy] of DIRS) {
+      const midId = holeId(hole.u + du, hole.y + dy);
+      if (midId < 0 || !owner[midId]) continue;
+      const landId = holeId(hole.u + du * 2, hole.y + dy * 2);
+      if (landId < 0 || owner[landId] || visited.has(landId)) continue;
+      targets.push(landId);
+    }
+    return targets;
+  }
+
+  function otherPieceBetween(fromId, toId) {
+    const a = HOLES[fromId];
+    const b = HOLES[toId];
+    return holeId((a.u + b.u) / 2, (a.y + b.y) / 2);
+  }
+
+  function goalCount(color) {
+    const goalSet = color === RED ? TOP_SET : BOTTOM_SET;
+    let count = 0;
+    for (let id = 0; id < HOLE_COUNT; id++) {
+      if (owner[id] === color && goalSet.has(id)) count += 1;
+    }
+    return count;
+  }
+
+  function anyLegalMove(color) {
+    for (let id = 0; id < HOLE_COUNT; id++) {
+      if (owner[id] !== color) continue;
+      if (stepTargets(id).length || jumpTargets(id).length) return true;
+    }
+    return false;
+  }
+
+  function hasActionAt(id) {
+    if (id < 0 || state.gameOver || state.busy) return false;
+    if (state.jumpPath.length) return state.jumps.includes(id);
+    if (state.selected !== null) {
+      return state.selected === id || owner[id] === state.current ||
+        state.steps.includes(id) || state.jumps.includes(id);
+    }
+    return owner[id] === state.current;
+  }
+
+  /* ── Sound ─────────────────────────────────── */
+
+  function audioContext() {
+    if (!App.isSoundOn()) return null;
+    return App.ensureAudioContext();
+  }
+
+  function playMove(kind, color) {
+    const ctx = audioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const jump = kind === "jump";
+    const base = (color === RED ? 166 : 142) + (jump ? 42 : 0);
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(base, now);
+    osc.frequency.exponentialRampToValueAtTime(base * 0.54, now + (jump ? 0.075 : 0.06));
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(850, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(jump ? 0.10 : 0.08, now + 0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (jump ? 0.12 : 0.09));
+    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + (jump ? 0.14 : 0.11));
+
+    const tick = ctx.createOscillator();
+    const tickGain = ctx.createGain();
+    tick.type = "sine";
+    tick.frequency.setValueAtTime(jump ? 880 : 980, now);
+    tickGain.gain.setValueAtTime(jump ? 0.038 : 0.024, now);
+    tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+    tick.connect(tickGain).connect(ctx.destination);
+    tick.start(now);
+    tick.stop(now + 0.035);
+  }
+
+  function playWin() {
+    const ctx = audioContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, index) => {
+      const start = now + index * 0.095;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.055, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.44);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.48);
+    });
+  }
+
+  /* ── Drawing ───────────────────────────────── */
+
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return function rng() {
+      a += 0x6D2B79F5;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function resize() {
+    if (!els.canvas || els.canvas.closest("[hidden]")) return;
+    const rect = els.canvas.getBoundingClientRect();
+    if (!rect.width) return;
+    const w = Math.max(1, Math.round(rect.width));
+    const h = w * 113 / 100;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    if (view.ready && w === view.w && Math.abs(dpr - view.dpr) < 0.01) {
+      draw(performance.now());
+      return;
+    }
+
+    view.w = w;
+    view.h = h;
+    view.dpr = dpr;
+    view.cell = w / 13.9;
+    view.rowH = view.cell * ROW_H;
+    view.originY = (h - view.rowH * 16) / 2;
+    view.radius = view.cell * 0.42;
+    view.ready = true;
+
+    els.canvas.width = Math.round(w * dpr);
+    els.canvas.height = Math.round(h * dpr);
+    buildStatic();
+    draw(performance.now());
+
+    if (App.getActiveGame() !== "tiaoqi") els.canvas.classList.remove("has-action");
+  }
+
+  function holePoint(hole) {
+    return {
+      x: view.w / 2 + (hole.u / 2) * view.cell,
+      y: view.originY + hole.y * view.rowH
+    };
+  }
+
+  function starPoint(u, y, scale = 1.055) {
+    return {
+      x: view.w / 2 + (u / 2) * view.cell * scale,
+      y: view.h / 2 + (y - 8) * view.rowH * scale
+    };
+  }
+
+  function buildStatic() {
+    const layer = document.createElement("canvas");
+    layer.width = Math.round(view.w * view.dpr);
+    layer.height = Math.round(view.h * view.dpr);
+    const ctx = layer.getContext("2d");
+    ctx.scale(view.dpr, view.dpr);
+    paintBoard(ctx);
+    view.staticLayer = layer;
+  }
+
+  function paintBoard(ctx) {
+    const w = view.w;
+    const h = view.h;
+    const rng = makeRng(1212026);
+
+    ctx.clearRect(0, 0, w, h);
+    const base = ctx.createLinearGradient(0, 0, w, h);
+    base.addColorStop(0, "#eddbb9");
+    base.addColorStop(0.46, "#e7d1aa");
+    base.addColorStop(1, "#dcc39a");
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    const warm = ctx.createRadialGradient(w * 0.34, h * 0.2, 0, w * 0.34, h * 0.2, w * 0.82);
+    warm.addColorStop(0, "rgba(255, 249, 228, 0.44)");
+    warm.addColorStop(0.55, "rgba(255, 246, 220, 0.09)");
+    warm.addColorStop(1, "rgba(101, 71, 35, 0)");
+    ctx.fillStyle = warm;
+    ctx.fillRect(0, 0, w, h);
+
+    for (let i = 0; i < 1700; i++) {
+      const x = rng() * w;
+      const y = rng() * h;
+      const dark = rng() > 0.45;
+      ctx.fillStyle = dark
+        ? `rgba(95, 67, 35, ${0.018 + rng() * 0.035})`
+        : `rgba(255, 252, 237, ${0.035 + rng() * 0.06})`;
+      const s = rng() > 0.92 ? 1.4 : 0.8;
+      ctx.fillRect(x, y, s, s);
+    }
+
+    for (let i = 0; i < 26; i++) {
+      const y = rng() * h;
+      const x = rng() * w;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(
+        x + w * (0.08 + rng() * 0.12), y + (rng() - 0.5) * 10,
+        x + w * (0.20 + rng() * 0.15), y + (rng() - 0.5) * 12,
+        x + w * (0.34 + rng() * 0.18), y + (rng() - 0.5) * 8
+      );
+      ctx.strokeStyle = `rgba(113, 79, 41, ${0.018 + rng() * 0.025})`;
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+
+    const vignette = ctx.createRadialGradient(w / 2, h / 2, w * 0.26, w / 2, h / 2, w * 0.78);
+    vignette.addColorStop(0, "rgba(96, 65, 31, 0)");
+    vignette.addColorStop(0.72, "rgba(96, 65, 31, 0.02)");
+    vignette.addColorStop(1, "rgba(88, 58, 27, 0.13)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, w, h);
+
+    // Soft, star-shaped playing mat.
+    const star = [
+      [0, 0], [4, 4], [12, 4], [8, 8], [12, 12], [4, 12],
+      [0, 16], [-4, 12], [-12, 12], [-8, 8], [-12, 4], [-4, 4]
+    ];
+    ctx.beginPath();
+    star.forEach(([u, y], index) => {
+      const p = starPoint(u, y);
+      if (index === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "rgba(255, 249, 233, 0.27)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(86, 60, 34, 0.37)";
+    ctx.lineWidth = Math.max(0.9, w * 0.0015);
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Recessed sockets.
+    const socketR = view.radius * 0.84;
+    const dimpleR = Math.max(1.5, view.radius * 0.16);
+    for (const hole of HOLES) {
+      const p = holePoint(hole);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, socketR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(87, 58, 29, 0.045)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(87, 58, 29, 0.21)";
+      ctx.lineWidth = Math.max(0.55, w * 0.00085);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, dimpleR, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(73, 49, 24, 0.12)";
+      ctx.fill();
+    }
+
+    // Faint centre compass-point.
+    const center = holePoint(HOLES[holeId(0, 8)]);
+    ctx.save();
+    ctx.translate(center.x, center.y);
+    ctx.strokeStyle = "rgba(91, 64, 36, 0.13)";
+    ctx.lineWidth = Math.max(0.6, w * 0.0009);
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + Math.PI / 6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * view.radius * 0.8, Math.sin(a) * view.radius * 0.8);
+      ctx.lineTo(Math.cos(a) * view.radius * 1.3, Math.sin(a) * view.radius * 1.3);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function draw(time) {
+    if (!view.ready || !view.staticLayer) return;
+    const ctx = els.canvas.getContext("2d");
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    ctx.clearRect(0, 0, view.w, view.h);
+    ctx.drawImage(view.staticLayer, 0, 0, view.w, view.h);
+
+    if (state.lastMove) drawLastPath(ctx, state.lastMove);
+
+    if (state.selected !== null && !state.anim) {
+      for (const id of state.steps) drawStepHint(ctx, id);
+      for (const id of state.jumps) drawJumpHint(ctx, state.selected, id);
+    }
+
+    const anim = state.anim;
+    for (let id = 0; id < HOLE_COUNT; id++) {
+      if (!owner[id]) continue;
+      if (anim && id === anim.to) continue;
+      const p = holePoint(HOLES[id]);
+      drawMarble(ctx, p.x, p.y, owner[id]);
+    }
+
+    if (anim) {
+      const progress = Math.min(1, Math.max(0, (time - anim.start) / anim.duration));
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const a = holePoint(HOLES[anim.from]);
+      const b = holePoint(HOLES[anim.to]);
+      const x = a.x + (b.x - a.x) * eased;
+      let y = a.y + (b.y - a.y) * eased;
+      if (anim.arc) y -= Math.sin(Math.PI * eased) * view.cell * 0.22;
+      const scale = anim.arc ? 1 + 0.09 * Math.sin(Math.PI * eased) : 1;
+      drawMarble(ctx, x, y, anim.color, scale);
+    }
+
+    if (state.selected !== null && !state.anim) {
+      drawSelection(ctx, state.selected);
+    }
+
+    if (state.lastMove && !state.anim) {
+      drawCorners(ctx, state.lastMove.from, "rgba(154, 112, 46, 0.34)", 1.1);
+      drawCorners(ctx, state.lastMove.to, "rgba(179, 118, 42, 0.88)", 1.5);
+    }
+  }
+
+  function drawLastPath(ctx, move) {
+    ctx.save();
+    ctx.beginPath();
+    move.path.forEach((id, index) => {
+      const p = holePoint(HOLES[id]);
+      if (index === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.strokeStyle = "rgba(199, 154, 75, 0.25)";
+    ctx.lineWidth = Math.max(3, view.cell * 0.17);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStepHint(ctx, id) {
+    const p = holePoint(HOLES[id]);
+    const color = state.current === RED ? "183, 67, 46" : "32, 39, 36";
+    const r = Math.max(2.6, view.cell * 0.09);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${color}, 0.46)`;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r * 1.9, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${color}, 0.13)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawJumpHint(ctx, fromId, toId) {
+    const color = state.current === RED ? "183, 67, 46" : "32, 39, 36";
+    const a = holePoint(HOLES[fromId]);
+    const b = holePoint(HOLES[toId]);
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = `rgba(${color}, 0.30)`;
+    ctx.lineWidth = Math.max(1.2, view.cell * 0.035);
+    ctx.setLineDash([4, 5]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, view.radius * 0.88, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${color}, 0.55)`;
+    ctx.lineWidth = Math.max(1.1, view.cell * 0.028);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawSelection(ctx, id) {
+    const p = holePoint(HOLES[id]);
+    const color = state.current === RED ? "183, 67, 46" : "32, 39, 36";
+    ctx.save();
+    ctx.shadowColor = `rgba(${color}, 0.4)`;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, view.radius + Math.max(3, view.cell * 0.11), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${color}, 0.78)`;
+    ctx.lineWidth = Math.max(1.5, view.cell * 0.05);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCorners(ctx, id, color, width) {
+    const p = holePoint(HOLES[id]);
+    const radius = view.radius + Math.max(3, view.cell * 0.11);
+    const len = radius * 0.25;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "round";
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(p.x + sx * radius, p.y + sy * (radius - len));
+        ctx.lineTo(p.x + sx * radius, p.y + sy * radius);
+        ctx.lineTo(p.x + sx * (radius - len), p.y + sy * radius);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawMarble(ctx, cx, cy, color, scale = 1) {
+    const r = view.radius * scale;
+    ctx.save();
+    ctx.shadowColor = color === RED ? "rgba(66, 18, 8, 0.46)" : "rgba(4, 13, 11, 0.48)";
+    ctx.shadowBlur = r * 0.45;
+    ctx.shadowOffsetY = r * 0.18;
+
+    const grad = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.4, r * 0.05, cx, cy, r * 1.05);
+    if (color === RED) {
+      grad.addColorStop(0, "#ffd2c1");
+      grad.addColorStop(0.18, "#ed8769");
+      grad.addColorStop(0.45, "#d1583e");
+      grad.addColorStop(0.75, "#a03220");
+      grad.addColorStop(0.93, "#741d12");
+      grad.addColorStop(1, "#5d140c");
+    } else {
+      grad.addColorStop(0, "#b3ccc6");
+      grad.addColorStop(0.17, "#6c8c85");
+      grad.addColorStop(0.45, "#35544e");
+      grad.addColorStop(0.75, "#182c28");
+      grad.addColorStop(0.94, "#091512");
+      grad.addColorStop(1, "#040b09");
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetY = 0;
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.strokeStyle = color === RED ? "rgba(85, 21, 11, 0.7)" : "rgba(3, 11, 9, 0.78)";
+    ctx.lineWidth = Math.max(0.8, r * 0.045);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.82, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.13)";
+    ctx.lineWidth = Math.max(0.65, r * 0.04);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx + r * 0.06, cy + r * 0.09, r * 0.48, 0.35, 2.35);
+    ctx.strokeStyle = color === RED ? "rgba(255, 210, 180, 0.15)" : "rgba(182, 222, 210, 0.11)";
+    ctx.lineWidth = Math.max(0.65, r * 0.055);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx - r * 0.33, cy - r * 0.38);
+    ctx.rotate(-0.52);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 0.19, r * 0.10, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 0.9, 0.3, 1.15);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+    ctx.lineWidth = Math.max(0.7, r * 0.055);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function scheduleDraw() {
+    if (!rafId) rafId = requestAnimationFrame(loop);
+  }
+
+  function finishAnimation() {
+    const anim = state.anim;
+    if (!anim) return;
+    window.clearTimeout(animTimer);
+    animTimer = 0;
+    state.anim = null;
+    state.busy = false;
+    draw(performance.now());
+    const done = anim.onDone;
+    anim.onDone = null;
+    if (done) done();
+  }
+
+  function loop(time) {
+    rafId = 0;
+    draw(time);
+    const anim = state.anim;
+    if (!anim) return;
+    if (time - anim.start < anim.duration) {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      finishAnimation();
+    }
+  }
+
+  function startAnimation(from, to, color, arc, duration, onDone) {
+    state.anim = { from, to, color, arc, start: performance.now(), duration, onDone };
+    state.busy = true;
+    window.clearTimeout(animTimer);
+    animTimer = window.setTimeout(finishAnimation, duration + 70);
+    scheduleDraw();
+  }
+
+  /* ── Playing ────────────────────────────────── */
+
+  function clearSelection() {
+    state.selected = null;
+    state.steps = [];
+    state.jumps = [];
+    state.visited = new Set();
+    state.turnStart = null;
+    state.stepPath = null;
+  }
+
+  function selectHole(id) {
+    if (owner[id] !== state.current) return;
+    state.selected = id;
+    state.turnStart = id;
+    state.stepPath = null;
+    state.jumpPath = [];
+    state.visited = new Set([id]);
+    state.steps = stepTargets(id);
+    state.jumps = jumpTargets(id, state.visited);
+    updateUI();
+    scheduleDraw();
+  }
+
+  function finishTurn(kind) {
+    const color = state.current;
+    const path = kind === "jump"
+      ? [state.turnStart, ...state.jumpPath]
+      : state.stepPath;
+    if (!path || path.length < 2) return;
+    const move = {
+      n: state.history.length + 1,
+      color,
+      kind,
+      from: path[0],
+      to: path[path.length - 1],
+      path: path.slice(),
+      jumps: kind === "jump" ? path.length - 1 : 0
+    };
+    state.history.push(move);
+    state.lastMove = move;
+    state.selected = null;
+    state.steps = [];
+    state.jumps = [];
+    state.visited = new Set();
+    state.turnStart = null;
+    state.jumpPath = [];
+    state.stepPath = null;
+    state.busy = false;
+    state.anim = null;
+
+    if (goalCount(color) === 10) {
+      state.gameOver = true;
+      state.winner = color;
+      state.current = color;
+      state.scores[color] += 1;
+      playWin();
+    } else {
+      state.current = other(color);
+    }
+
+    updateUI();
+    draw(performance.now());
+  }
+
+  function performStep(toId) {
+    const fromId = state.selected;
+    const color = owner[fromId];
+    if (!state.steps.includes(toId)) return;
+    owner[toId] = color;
+    owner[fromId] = null;
+    state.selected = toId;
+    state.stepPath = [fromId, toId];
+    state.steps = [];
+    state.jumps = [];
+    state.busy = true;
+    updateUI();
+
+    const onDone = () => finishTurn("step");
+    if (reducedMotion.matches) {
+      state.busy = false;
+      playMove("step", color);
+      onDone();
+      return;
+    }
+    startAnimation(fromId, toId, color, false, 190, onDone);
+    playMove("step", color);
+  }
+
+  function jumpLanded(color, toId) {
+    if (goalCount(color) === 10) {
+      finishTurn("jump");
+      return;
+    }
+    const more = jumpTargets(toId, state.visited);
+    if (more.length) {
+      state.busy = false;
+      state.jumps = more;
+      state.steps = [];
+      updateUI();
+      scheduleDraw();
+    } else {
+      finishTurn("jump");
+    }
+  }
+
+  function performJump(toId) {
+    const fromId = state.selected;
+    const color = owner[fromId];
+    if (!state.jumps.includes(toId)) return;
+    owner[toId] = color;
+    owner[fromId] = null;
+    state.selected = toId;
+    state.visited.add(toId);
+    state.jumpPath.push(toId);
+    state.steps = [];
+    state.jumps = [];
+    state.busy = true;
+    updateUI();
+
+    const onDone = () => jumpLanded(color, toId);
+    if (reducedMotion.matches) {
+      state.busy = false;
+      playMove("jump", color);
+      onDone();
+      return;
+    }
+    startAnimation(fromId, toId, color, true, 250, onDone);
+    playMove("jump", color);
+  }
+
+  function endTurn() {
+    if (state.busy || state.gameOver || !state.jumpPath.length) return;
+    finishTurn("jump");
+  }
+
+  function handleHole(id) {
+    if (id < 0 || id >= HOLE_COUNT) return;
+    if (state.busy) return;
+    if (state.gameOver) {
+      App.toast("本局已结束 · 点「再来一局」");
+      return;
+    }
+
+    if (state.jumpPath.length) {
+      if (state.jumps.includes(id)) {
+        performJump(id);
+      } else if (id !== state.selected) {
+        App.toast("连跳中：请继续跳，或点「结束回合」");
+      }
+      return;
+    }
+
+    if (state.selected === null) {
+      if (owner[id] === state.current) selectHole(id);
+      else if (owner[id]) App.toast(`现在轮到${SIDE_NAME[state.current]}`);
+      return;
+    }
+
+    if (id === state.selected) {
+      clearSelection();
+      updateUI();
+      scheduleDraw();
+      return;
+    }
+    if (state.steps.includes(id)) {
+      performStep(id);
+      return;
+    }
+    if (state.jumps.includes(id)) {
+      performJump(id);
+      return;
+    }
+    if (owner[id] === state.current) {
+      selectHole(id);
+      return;
+    }
+    clearSelection();
+    updateUI();
+    scheduleDraw();
+  }
+
+  function undo() {
+    if (state.busy) {
+      App.toast("这一步还在走，请稍候");
+      return;
+    }
+
+    if (state.jumpPath.length) {
+      const fromId = state.turnStart;
+      const toId = state.selected;
+      owner[fromId] = owner[toId];
+      owner[toId] = null;
+      clearSelection();
+      state.jumpPath = [];
+      state.busy = false;
+      state.anim = null;
+      updateUI();
+      draw(performance.now());
+      App.toast("已撤回本次连跳");
+      return;
+    }
+
+    if (!state.history.length) {
+      App.toast("还没有走子，无需悔棋");
+      return;
+    }
+
+    if (state.gameOver && state.winner) {
+      state.scores[state.winner] = Math.max(0, state.scores[state.winner] - 1);
+    }
+    const move = state.history.pop();
+    owner[move.from] = owner[move.to];
+    owner[move.to] = null;
+    state.current = move.color;
+    state.gameOver = false;
+    state.winner = null;
+    state.lastMove = state.history.length ? state.history[state.history.length - 1] : null;
+    state.anim = null;
+    state.busy = false;
+    clearSelection();
+    state.jumpPath = [];
+    updateUI();
+    draw(performance.now());
+    App.toast("已撤回上一手");
+  }
+
+  function newGame() {
+    const hadProgress = state.history.length > 0 || state.gameOver || state.jumpPath.length > 0;
+    if (hadProgress) state.round += 1;
+
+    cancelAnimationFrame(rafId);
+    rafId = 0;
+    window.clearTimeout(animTimer);
+    animTimer = 0;
+    owner = makeInitialOwner();
+    state.current = RED;
+    state.selected = null;
+    state.steps = [];
+    state.jumps = [];
+    state.visited = new Set();
+    state.turnStart = null;
+    state.jumpPath = [];
+    state.stepPath = null;
+    state.busy = false;
+    state.anim = null;
+    state.gameOver = false;
+    state.winner = null;
+    state.history = [];
+    state.lastMove = null;
+    els.canvas.classList.remove("has-action");
+    updateUI();
+    draw(performance.now());
+    if (hadProgress) App.toast(`第 ${state.round} 局开始 · 红方先行`);
+  }
+
+  /* ── UI ─────────────────────────────────────── */
+
+  function moveText(move) {
+    if (move.kind !== "jump") return "走一步";
+    return move.jumps > 1 ? `连跳 ${move.jumps} 步` : "跳一步";
+  }
+
+  function playerState(color, base) {
+    return `${base} · 进营 ${goalCount(color)}/10`;
+  }
+
+  function lastMoveText() {
+    if (!state.lastMove) return "静待第一手";
+    const move = state.lastMove;
+    return `${SIDE_NAME[move.color]} · ${moveText(move)}`;
+  }
+
+  function updateUI() {
+    const moves = state.history.length;
+    const name = SIDE_NAME[state.current];
+    const jumping = state.jumpPath.length > 0;
+    const hasFurtherJumps = jumping && state.jumps.length > 0 && !state.busy;
+
+    els.moveCountTop.textContent = String(moves).padStart(2, "0");
+    els.moveCountSide.textContent = `共 ${moves} 手`;
+    els.roundInline.textContent = String(state.round);
+    els.roundLabel.textContent = `第 ${state.round} 局`;
+    els.againBtn.hidden = !state.gameOver;
+    els.endTurnBtn.hidden = !hasFurtherJumps || state.gameOver;
+    els.playerRed.classList.remove("active", "winner");
+    els.playerBlack.classList.remove("active", "winner");
+
+    if (!state.gameOver) {
+      els.turnDot.className = "turn-dot" + (state.current === RED ? " red" : "");
+      els.turnMarble.className = "big-stone cq-marble " + (state.current === RED ? "is-red" : "is-black");
+      els.turnName.textContent = name;
+      els.scoreRed.textContent = state.scores.r;
+      els.scoreBlack.textContent = state.scores.b;
+
+      if (jumping) {
+        els.inlineStatus.textContent = `${name}连跳中`;
+        els.turnKicker.textContent = "正在连跳";
+        els.phaseTag.textContent = "连跳中";
+        els.phaseTag.className = "phase-tag jumping";
+        els.matchHint.textContent = hasFurtherJumps ? "可继续跳，或结束回合" : "棋子正在落下…";
+      } else {
+        const selectedHint = state.selected === null
+          ? null
+          : (state.steps.length || state.jumps.length ? "点高亮位置走子，或换一枚棋子" : "此子暂无去路，可选其他棋子");
+        els.inlineStatus.textContent = `${name}走棋`;
+        els.turnKicker.textContent = "现在轮到";
+        els.phaseTag.textContent = "进行中";
+        els.phaseTag.className = "phase-tag";
+        els.matchHint.textContent = state.busy
+          ? "棋子正在落下…"
+          : (selectedHint || (moves ? `第 ${moves + 1} 手 · 先占对营` : "红方先行 · 先占对营"));
+      }
+
+      if (state.current === RED) {
+        els.playerRed.classList.add("active");
+        els.redState.textContent = playerState(RED, state.jumpPath.length ? "连跳中" : (moves ? "行棋中" : "先行"));
+        els.blackState.textContent = playerState(BLACK, moves ? "等待" : "后行");
+      } else {
+        els.playerBlack.classList.add("active");
+        els.redState.textContent = playerState(RED, "等待");
+        els.blackState.textContent = playerState(BLACK, state.jumpPath.length ? "连跳中" : "行棋中");
+      }
+
+      els.lastMove.textContent = lastMoveText();
+      els.lastMove.className = "last-move";
+      els.liveStatus.textContent = jumping
+        ? `${name}正在连跳。`
+        : `${name}走棋，第 ${moves + 1} 手。`;
+    } else {
+      const winnerName = SIDE_NAME[state.winner];
+      els.turnDot.className = "turn-dot ended";
+      els.inlineStatus.textContent = `${winnerName}胜 · 先占对营`;
+      els.turnMarble.className = "big-stone cq-marble " + (state.winner === RED ? "is-red" : "is-black");
+      els.turnKicker.textContent = "本局结束";
+      els.turnName.textContent = `${winnerName}胜`;
+      els.phaseTag.textContent = "终局";
+      els.phaseTag.className = "phase-tag ended";
+      els.matchHint.textContent = `${moves} 手 · 先占对营`;
+      els.lastMove.textContent = `${winnerName}胜 · 先占对营`;
+      els.lastMove.className = "last-move is-win";
+
+      if (state.winner === RED) {
+        els.playerRed.classList.add("winner");
+        els.redState.textContent = playerState(RED, "胜");
+        els.blackState.textContent = playerState(BLACK, "惜败");
+      } else {
+        els.playerBlack.classList.add("winner");
+        els.redState.textContent = playerState(RED, "惜败");
+        els.blackState.textContent = playerState(BLACK, "胜");
+      }
+      els.liveStatus.textContent = `对局结束，${winnerName}获胜，先占对营。`;
+    }
+
+    els.scoreRed.textContent = state.scores.r;
+    els.scoreBlack.textContent = state.scores.b;
+    syncHeader();
+    els.canvas.setAttribute("aria-label", boardDescription());
+    renderLog();
+  }
+
+  function boardDescription() {
+    let red = 0;
+    let black = 0;
+    for (const piece of owner) {
+      if (piece === RED) red += 1;
+      else if (piece === BLACK) black += 1;
+    }
+    const scores = `红方进营 ${goalCount(RED)}/10，黑方进营 ${goalCount(BLACK)}/10。`;
+    if (state.gameOver) {
+      return `六角星跳棋棋盘。对局结束，${SIDE_NAME[state.winner]}获胜。共 ${state.history.length} 手。`;
+    }
+    return `六角星跳棋棋盘。红方 ${red} 枚，黑方 ${black} 枚。${scores}${SIDE_NAME[state.current]}${state.jumpPath.length ? "连跳中" : "走棋"}。`;
+  }
+
+  function renderLog() {
+    const list = els.moveList;
+    list.replaceChildren();
+    if (!state.history.length) {
+      const empty = document.createElement("li");
+      empty.className = "empty";
+      empty.textContent = "走子后在此记谱";
+      list.appendChild(empty);
+      return;
+    }
+
+    const recent = state.history.slice(-8).reverse();
+    recent.forEach((move, index) => {
+      const li = document.createElement("li");
+      if (index === 0) li.className = "latest";
+
+      const number = document.createElement("span");
+      number.className = "move-no";
+      number.textContent = String(move.n).padStart(2, "0");
+
+      const dot = document.createElement("span");
+      dot.className = "cq-mini move-marble " + (move.color === RED ? "red" : "black");
+      dot.setAttribute("aria-hidden", "true");
+
+      const text = document.createElement("span");
+      text.className = "move-coord";
+      text.textContent = moveText(move);
+
+      const who = document.createElement("span");
+      who.className = "move-who";
+      who.textContent = SIDE_SHORT[move.color];
+
+      li.append(number, dot, text, who);
+      list.appendChild(li);
+    });
+  }
+
+  function syncHeader() {
+    if (App.getActiveGame() !== "tiaoqi") return;
+    els.undoBtn.disabled = state.busy || (state.history.length === 0 && state.jumpPath.length === 0);
+  }
+
+  /* ── Input ──────────────────────────────────── */
+
+  function eventToHole(event) {
+    if (!view.ready) return -1;
+    const rect = els.canvas.getBoundingClientRect();
+    const px = event.clientX - rect.left;
+    const py = event.clientY - rect.top;
+    let best = -1;
+    let bestDist = Infinity;
+    for (let id = 0; id < HOLE_COUNT; id++) {
+      const p = holePoint(HOLES[id]);
+      const dx = p.x - px;
+      const dy = p.y - py;
+      const d = dx * dx + dy * dy;
+      if (d < bestDist) {
+        bestDist = d;
+        best = id;
+      }
+    }
+    return bestDist <= (view.cell * 0.56) ** 2 ? best : -1;
+  }
+
+  els.canvas.addEventListener("click", (event) => {
+    const id = eventToHole(event);
+    if (id >= 0) handleHole(id);
+  });
+
+  els.canvas.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch") return;
+    const id = eventToHole(event);
+    els.canvas.classList.toggle("has-action", hasActionAt(id));
+  });
+
+  els.canvas.addEventListener("pointerleave", () => {
+    els.canvas.classList.remove("has-action");
+  });
+
+  els.endTurnBtn.addEventListener("click", endTurn);
+  els.againBtn.addEventListener("click", newGame);
+
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(() => {
+      if (App.getActiveGame() === "tiaoqi") resize();
+    });
+    observer.observe(els.canvas);
+  }
+  window.addEventListener("resize", () => {
+    if (App.getActiveGame() === "tiaoqi") resize();
+  });
+
+  App.registerGame("tiaoqi", {
+    undo,
+    newGame,
+    syncHeader,
+    onShow: () => {
+      resize();
+      updateUI();
+      draw(performance.now());
+    }
+  });
+
+  updateUI();
+
+  Object.defineProperty(window, "__tiaoqi", {
+    value: {
+      holes: () => HOLES.map((hole) => ({ ...hole })),
+      state: () => ({
+        owner: owner.slice(),
+        current: state.current,
+        view: { ready: view.ready, w: view.w, h: view.h, cell: view.cell, rowH: view.rowH, originY: view.originY, radius: view.radius, dpr: view.dpr },
+        selected: state.selected,
+        steps: state.steps.slice(),
+        jumps: state.jumps.slice(),
+        jumpPath: state.jumpPath.slice(),
+        busy: state.busy,
+        anim: state.anim ? { from: state.anim.from, to: state.anim.to, arc: state.anim.arc, start: state.anim.start, duration: state.anim.duration, now: performance.now() } : null,
+        gameOver: state.gameOver,
+        winner: state.winner,
+        history: state.history.map((move) => ({ ...move, path: move.path.slice() })),
+        scores: { ...state.scores },
+        round: state.round,
+        lastMove: state.lastMove ? { ...state.lastMove, path: state.lastMove.path.slice() } : null
+      }),
+      click: (id) => handleHole(id),
+      hitAt: (clientX, clientY) => eventToHole({ clientX, clientY }),
+      undo,
+      newGame,
+      endTurn,
+      jumpTargets: (id) => jumpTargets(id),
+      setPosition: (pieces, current = RED) => {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+        window.clearTimeout(animTimer);
+        animTimer = 0;
+        owner = new Array(HOLE_COUNT).fill(null);
+        for (const p of pieces) {
+          if (p.id >= 0 && p.id < HOLE_COUNT) owner[p.id] = p.c;
+        }
+        state.current = current;
+        state.selected = null;
+        state.steps = [];
+        state.jumps = [];
+        state.visited = new Set();
+        state.turnStart = null;
+        state.jumpPath = [];
+        state.stepPath = null;
+        state.busy = false;
+        state.anim = null;
+        state.gameOver = false;
+        state.winner = null;
+        state.history = [];
         state.lastMove = null;
         updateUI();
         draw(performance.now());
